@@ -57,7 +57,7 @@ __all__ = [
     "unpack_mdapi_zip",
 ]
 
-__version__ = "0.0.59"
+__version__ = "0.0.60"
 """
 ### `__version__`
 
@@ -75,7 +75,7 @@ class _SFTokenAuth:
         access_token: str,
         api_version: str = "v68.0",
         token_endpoint: str = "/services/oauth2/token",
-        user_agent: str = "sfq/0.0.59",
+        user_agent: str = "sfq/0.0.60",
         sforce_client: str = "_auto",
         proxy: str = "_auto",
         tls_1_3_minimum: bool = True,
@@ -121,7 +121,7 @@ class SFAuth:
         access_token: Optional[str] = None,
         token_expiration_time: Optional[float] = None,
         token_lifetime: int = 15 * 60,
-        user_agent: str = "sfq/0.0.59",
+        user_agent: str = "sfq/0.0.60",
         sforce_client: str = "_auto",
         proxy: str = "_auto",
         tls_1_3_minimum: bool = True,
@@ -202,7 +202,7 @@ class SFAuth:
         )
 
         # Store version information
-        self.__version__ = "0.0.59"
+        self.__version__ = "0.0.60"
         """
         ### `__version__`
         
