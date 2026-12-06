@@ -209,18 +209,41 @@ class PlatformEventsClient:
         conn = http.client.HTTPSConnection(parsed_url.netloc)
         _API_VERSION = api_version.removeprefix("v")
         client_id = ""
+        cookie_jar: Dict[str, str] = {}
+
+        def store_cookies(resp) -> None:
+            """Persist every Set-Cookie from a CometD response.
+
+            Salesforce ties the CometD client to the session cookies returned by
+            the handshake (not just BAYEUX_BROWSER), so all of them must be sent
+            with the follow-up subscribe/connect requests.
+            """
+            for name, value in resp.getheaders():
+                if name.lower() != "set-cookie":
+                    continue
+                pair = value.split(";", 1)[0]
+                if "=" not in pair:
+                    continue
+                key, val = pair.split("=", 1)
+                cookie_jar[key.strip()] = val.strip()
+            if cookie_jar:
+                headers["Cookie"] = "; ".join(
+                    f"{key}={val}" for key, val in cookie_jar.items()
+                )
 
         try:
             logger.debug("Starting handshake with Salesforce CometD server.")
             handshake_payload = json.dumps(
-                {
-                    "id": str(msg_count + 1),
-                    "version": "1.0",
-                    "minimumVersion": "1.0",
-                    "channel": "/meta/handshake",
-                    "supportedConnectionTypes": ["long-polling"],
-                    "advice": {"timeout": 60000, "interval": 0},
-                }
+                [
+                    {
+                        "id": str(msg_count + 1),
+                        "version": "1.0",
+                        "minimumVersion": "1.0",
+                        "channel": "/meta/handshake",
+                        "supportedConnectionTypes": ["long-polling"],
+                        "advice": {"timeout": 60000, "interval": 0},
+                    }
+                ]
             )
             conn.request(
                 "POST",
@@ -229,6 +252,7 @@ class PlatformEventsClient:
                 headers=headers,
             )
             response = conn.getresponse()
+            store_cookies(response)
             if response.status != 200:
                 logger.error("Handshake failed: HTTP %d", response.status)
                 return
@@ -238,12 +262,6 @@ class PlatformEventsClient:
                 return
 
             client_id = hand_data[0]["clientId"]
-            # Extract cookie from handshake response
-            for name, value in response.getheaders():
-                if name.lower() == "set-cookie" and "BAYEUX_BROWSER=" in value:
-                    _bayeux_browser_cookie = value.split("BAYEUX_BROWSER=")[1].split(";")[0]
-                    headers["Cookie"] = f"BAYEUX_BROWSER={_bayeux_browser_cookie}"
-                    break
 
             logger.debug(f"Handshake successful, client ID: {client_id}")
 
@@ -256,11 +274,12 @@ class PlatformEventsClient:
             }
             conn.request(
                 "POST",
-                f"/cometd/{_API_VERSION}/subscribe",
-                body=json.dumps(subscribe_message),
+                f"/cometd/{_API_VERSION}/meta/subscribe",
+                body=json.dumps([subscribe_message]),
                 headers=headers,
             )
             response = conn.getresponse()
+            store_cookies(response)
             if response.status != 200:
                 logger.error("Subscription failed: HTTP %d", response.status)
                 return
@@ -268,13 +287,6 @@ class PlatformEventsClient:
             if not sub_response or not sub_response[0].get("successful"):
                 logger.error("Subscription failed: %s", sub_response)
                 return
-
-            # Check for cookie in subscribe response headers
-            for name, value in response.getheaders():
-                if name.lower() == "set-cookie" and "BAYEUX_BROWSER=" in value:
-                    bayeux = value.split("BAYEUX_BROWSER=")[1].split(";")[0]
-                    headers["Cookie"] = f"BAYEUX_BROWSER={bayeux}"
-                    break
 
             logger.info(f"Successfully subscribed to topic: {topic}")
 
@@ -306,6 +318,7 @@ class PlatformEventsClient:
                             headers=headers,
                         )
                         response = conn.getresponse()
+                        store_cookies(response)
                         if response.status != 200:
                             logger.warning(f"Connect failed: HTTP {response.status}")
                             attempt += 1
