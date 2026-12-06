@@ -413,7 +413,7 @@ class TestSFAuthInterface:
         sig = inspect.signature(SFAuth.__init__)
 
         optional_params = {
-            "api_version": "v65.0",
+            "api_version": "v68.0",
             "token_endpoint": "/services/oauth2/token",
             "access_token": None,
             "token_expiration_time": None,
@@ -1171,7 +1171,7 @@ class TestBackwardCompatibility:
             client_id="test_client_id",
             client_secret="test_client_secret",
             refresh_token="test_refresh_token",
-            api_version="v65.0",
+            api_version="v68.0",
             token_endpoint="/services/oauth2/token",
             access_token=None,
             token_expiration_time=None,
@@ -1182,7 +1182,7 @@ class TestBackwardCompatibility:
         )
 
         assert sf_auth.instance_url == "https://test.my.salesforce.com"
-        assert sf_auth.api_version == "v65.0"
+        assert sf_auth.api_version == "v68.0"
         assert sf_auth.user_agent == "test_agent"
 
     def test_sf_auth_default_version_format(self):

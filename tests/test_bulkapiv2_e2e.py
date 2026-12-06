@@ -101,7 +101,7 @@ class TestBulkAPIV2ClientE2E:
     def _get_current_user_id(self, http_client):
         """Get the current user's ID."""
         import json
-        endpoint = f"/services/data/v65.0/query?q=SELECT+Id+FROM+User+WHERE+Id='{http_client.auth_manager.user_id}'"
+        endpoint = f"/services/data/v68.0/query?q=SELECT+Id+FROM+User+WHERE+Id='{http_client.auth_manager.user_id}'"
         status_code, data = http_client.send_authenticated_request("GET", endpoint)
         if status_code == 200:
             result = json.loads(data)
@@ -232,7 +232,7 @@ class TestBulkAPIV2OnSFAuth:
     def _get_current_user_id(self, http_client):
         """Get the current user's ID."""
         import json
-        endpoint = f"/services/data/v65.0/query?q=SELECT+Id+FROM+User+WHERE+Id='{http_client.auth_manager.user_id}'"
+        endpoint = f"/services/data/v68.0/query?q=SELECT+Id+FROM+User+WHERE+Id='{http_client.auth_manager.user_id}'"
         status_code, data = http_client.send_authenticated_request("GET", endpoint)
         if status_code == 200:
             result = json.loads(data)

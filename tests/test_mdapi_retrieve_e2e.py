@@ -70,7 +70,7 @@ def sf_instance() -> SFAuth:
         client_id=os.getenv("SF_CLIENT_ID"),
         client_secret=os.getenv("SF_CLIENT_SECRET", "").strip(),
         refresh_token=os.getenv("SF_REFRESH_TOKEN"),
-        api_version="v65.0",
+        api_version="v68.0",
     )
 
 

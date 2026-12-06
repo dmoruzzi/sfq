@@ -76,7 +76,7 @@ def test_main_payload_without_url_encoding():
     
     ctx = {
         "method": "GET",
-        "endpoint": "/services/data/v65.0/sobjects/Account/001xx000003DGb4AAG",
+        "endpoint": "/services/data/v68.0/sobjects/Account/001xx000003DGb4AAG",
         "status": 200,
         "duration_ms": 184,
         "request_headers": {
@@ -112,6 +112,6 @@ def test_main_payload_without_url_encoding():
     
     # For level -1, endpoint should be included and not URL-decoded
     assert "endpoint" in nested_payload_full
-    assert nested_payload_full["endpoint"] == "/services/data/v65.0/sobjects/Account/001xx000003DGb4AAG"
+    assert nested_payload_full["endpoint"] == "/services/data/v68.0/sobjects/Account/001xx000003DGb4AAG"
     
     print("[PASS] Main telemetry payload level -1 works correctly")

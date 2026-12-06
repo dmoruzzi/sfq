@@ -32,8 +32,8 @@ with patch('http.client.HTTPSConnection') as mock_conn_class:
 @pytest.mark.parametrize(
     "input_url, expected_output",
     [
-        ("/services/data/v65.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
-         "/services/data/v65.0/query?q=SELECT Id FROM FeedComment LIMIT 1"),
+        ("/services/data/v68.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
+         "/services/data/v68.0/query?q=SELECT Id FROM FeedComment LIMIT 1"),
         ("/services/oauth2/token?code=test%20code", "/services/oauth2/token?code=test code"),
         (None, None),
         ("", ""),
@@ -49,7 +49,7 @@ def test_salesforce_payload_url_decoding():
     """Test that Salesforce payload includes URL-decoded endpoints"""
     ctx = {
         "method": "GET",
-        "endpoint": "/services/data/v65.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
+        "endpoint": "/services/data/v68.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
         "status": 200,
         "duration_ms": 184,
         "request_headers": {
@@ -67,7 +67,7 @@ def test_salesforce_payload_url_decoding():
     }
 
     payload = _build_salesforce_payload("http.request", ctx, -1)
-    expected_endpoint = "/services/data/v65.0/query?q=SELECT Id FROM FeedComment LIMIT 1"
+    expected_endpoint = "/services/data/v68.0/query?q=SELECT Id FROM FeedComment LIMIT 1"
     assert payload["payload"]["endpoint"] == expected_endpoint
 
 
@@ -75,7 +75,7 @@ def test_main_payload_url_decoding():
     """Test that main telemetry payload includes URL-decoded endpoints"""
     ctx = {
         "method": "GET",
-        "endpoint": "/services/data/v65.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
+        "endpoint": "/services/data/v68.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
         "status": 200,
         "duration_ms": 184,
         "request_headers": {
@@ -89,7 +89,7 @@ def test_main_payload_url_decoding():
     }
 
     payload = _build_payload("http.request", ctx, -1)
-    expected_endpoint = "/services/data/v65.0/query?q=SELECT Id FROM FeedComment LIMIT 1"
+    expected_endpoint = "/services/data/v68.0/query?q=SELECT Id FROM FeedComment LIMIT 1"
     assert payload["payload"]["endpoint"] == expected_endpoint
 
 
