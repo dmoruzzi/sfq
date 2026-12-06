@@ -536,7 +536,20 @@ class HTTPClient:
                 return None
         else:
             if status:
-                logger.error("Token refresh failed: %s", status)
+                detail = ""
+                if data:
+                    try:
+                        error = json.loads(data)
+                    except (json.JSONDecodeError, TypeError):
+                        error = None
+                    if isinstance(error, dict):
+                        code = error.get("error")
+                        description = error.get("error_description")
+                        if code or description:
+                            detail = f": {code or 'error'}"
+                            if description:
+                                detail += f" ({description})"
+                logger.error("Token refresh failed: %s%s", status, detail)
                 logger.debug("Response body: %s", data)
             else:
                 logger.error("Token refresh request failed completely")
