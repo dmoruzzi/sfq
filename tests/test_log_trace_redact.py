@@ -1,10 +1,31 @@
 import logging
 import os
+import re
 from io import StringIO
 
 import pytest
 
 from sfq import SFAuth
+
+REDACTED = "*" * 8
+
+
+def assert_access_token_redacted(log_contents, raw_token):
+    """Assert the raw access token never leaks and any logged value is masked.
+
+    A token refresh legitimately logs the OAuth response body with the
+    ``access_token`` key present but redacted, so the key itself is allowed.
+    What must never appear is the actual token value.
+    """
+    assert raw_token, "Expected an access token to validate redaction"
+    assert raw_token not in log_contents, "Raw access token was logged in traces"
+
+    for value in re.findall(
+        r"""access_token["']?\s*:\s*["']([^"']*)["']""", log_contents
+    ):
+        assert value == REDACTED, (
+            f"access_token was not properly redacted in traces: {value!r}"
+        )
 
 
 @pytest.fixture(scope="module")
@@ -135,7 +156,7 @@ def test_soap_create_redaction(sf_instance, capture_logs):
         "SOAP sessionId should be logged in redacted form, but was not"
     )
 
-    assert "access_token" not in log_contents, "Access token should not be logged"
+    assert_access_token_redacted(log_contents, sf_instance.access_token)
 
 
 def test_metadata_retrieve_redaction(sf_instance, capture_logs):
@@ -158,6 +179,4 @@ def test_metadata_retrieve_redaction(sf_instance, capture_logs):
     )
 
     # Access tokens must never be exposed
-    assert "access_token" not in log_contents, (
-        "Access token should not be logged in metadata retrieve traces"
-    )
+    assert_access_token_redacted(log_contents, sf_instance.access_token)
