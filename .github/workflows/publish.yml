@@ -6,13 +6,24 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    secrets: inherit
+
   release:
+    needs: test
     runs-on: ubuntu-latest
     environment: release
+    permissions:
+      contents: write
+      id-token: write
 
     steps:
       - name: Checkout repo
@@ -31,9 +42,6 @@ jobs:
 
       - name: Sync dependencies with uv
         run: uv sync
-
-      - name: Install pytest
-        run: pip install pytest pytest-xdist[psutil]
 
       - name: Authenticate GitHub CLI
         run: |
@@ -91,27 +99,6 @@ jobs:
 
           echo "Updating README.md version to $VERSION"
           sed -i -E "s/(sfq\/)([0-9]+\.[0-9]+\.[0-9]+)/\1$VERSION/g" README.md
-
-      - name: Provision Salesforce org for E2E tests
-        run: python tests/setup_org.py --strict
-        env:
-          PYTHONPATH: src
-          SF_INSTANCE_URL: ${{ secrets.SF_INSTANCE_URL }}
-          SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
-          SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
-          SF_REFRESH_TOKEN: ${{ secrets.SF_REFRESH_TOKEN }}
-          SFQ_TELEMETRY: "-1"
-
-      - name: Run tests
-        run: pytest --verbose --strict-config -n auto
-        env:
-          PYTHONPATH: src
-          SF_INSTANCE_URL: ${{ secrets.SF_INSTANCE_URL }}
-          SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
-          SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
-          SF_REFRESH_TOKEN: ${{ secrets.SF_REFRESH_TOKEN }}
-          SF_ACCESS_TOKEN: ${{ secrets.SF_ACCESS_TOKEN }}
-          SFQ_TELEMETRY: "-1"
 
       - name: Commit version updates
         run: |
