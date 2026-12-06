@@ -139,3 +139,59 @@ LIMIT 1
 ```bash
 export SFQ_ATTACH_CI=false
 ```
+
+## Provisioning an Org for the E2E Suite
+
+The end-to-end tests expect an org with more than credentials: Chatter data,
+a platform event, real-time `ApiEvent` storage, and a static resource. Rather
+than recreating these by hand, run the provisioning script once against the
+target org:
+
+```bash
+export SF_INSTANCE_URL="https://your-org.my.salesforce.com"
+export SF_CLIENT_ID="PlatformCLI"
+export SF_CLIENT_SECRET=""
+export SF_REFRESH_TOKEN="your-refresh-token"
+
+python tests/setup_org.py
+```
+
+The script is idempotent: it inspects the org and only creates what is missing.
+It provisions:
+
+- Chatter feed data: at least one `FeedItem` and enough `FeedComment` rows for
+  the pagination tests (2400 by default).
+- A `sfq__e` platform event with a `text__c` field.
+- Real-time `ApiEvent` and `ApiEventStream` storage via `Settings:RealTimeEvent`.
+- A plain-text `StaticResource` for the static resource tests.
+
+It finishes with a verification pass and prints `[ok]`, `[..]`/`[info]`, or
+`[warn]` for each prerequisite.
+
+### Verify without changing anything
+
+```bash
+python tests/setup_org.py --check
+```
+
+This reports the current state without modifying the org. Add `--strict` to
+exit non-zero when a prerequisite is missing, which makes it suitable as a CI
+pre-flight step:
+
+### Options
+
+| Flag | Purpose |
+|------|---------|
+| `--check` | Verify the org without changing anything |
+| `--feed-comments N` | Target number of `FeedComment` rows (default `2400`) |
+| `--api-event-wait N` | Seconds to wait for `ApiEvent` data after an API call (default `60`) |
+| `--skip-chatter` | Do not enable Chatter or seed feed data |
+| `--skip-platform-event` | Do not create `sfq__e` |
+| `--skip-event-monitoring` | Do not enable `ApiEvent`/`ApiEventStream` |
+| `--skip-static-resource` | Do not create the sample `StaticResource` |
+| `--strict` | Exit non-zero when warnings are reported |
+
+Enabling `ApiEvent`/`ApiEventStream` requires the Salesforce Shield or Event
+Monitoring add-on. Without it, the script reports the gap as a warning and
+leaves the org unchanged; the `test_http_*_headers_e2e` tests will be skipped
+or fail until the add-on is available.
