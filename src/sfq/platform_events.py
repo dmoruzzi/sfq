@@ -206,7 +206,9 @@ class PlatformEventsClient:
         }
 
         parsed_url = urlparse(instance_url)
-        conn = http.client.HTTPSConnection(parsed_url.netloc)
+        conn = http.client.HTTPSConnection(
+            parsed_url.netloc, context=self.http_client.ssl_context
+        )
         _API_VERSION = api_version.removeprefix("v")
         client_id = ""
         cookie_jar: Dict[str, str] = {}
@@ -335,7 +337,9 @@ class PlatformEventsClient:
                         logger.warning(f"Connection error (attempt {attempt + 1}): {e}")
                         if conn:
                             conn.close()
-                        conn = http.client.HTTPSConnection(parsed_url.netloc)
+                        conn = http.client.HTTPSConnection(
+                            parsed_url.netloc, context=self.http_client.ssl_context
+                        )
                         wait_time = min(2 ** attempt, 60)
                         time.sleep(wait_time)
                         attempt += 1

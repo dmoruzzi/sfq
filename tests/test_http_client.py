@@ -6,6 +6,7 @@ and error scenarios with mocked HTTP responses.
 """
 
 import json
+import ssl
 from unittest.mock import Mock, patch
 
 import pytest
@@ -79,6 +80,24 @@ class TestHTTPClient:
 
         assert client.sforce_client == "testclientwithcommas"
 
+    def test_init_defaults_to_tls_1_3_minimum(self, auth_manager):
+        """TLS 1.3 must be the default minimum version."""
+        client = HTTPClient(auth_manager)
+
+        assert client.tls_1_3_minimum is True
+        if getattr(ssl, "HAS_TLSv1_3", False):
+            assert client.ssl_context.minimum_version >= ssl.TLSVersion.TLSv1_3
+
+    def test_init_can_opt_out_of_tls_1_3_minimum(self, auth_manager):
+        """tls_1_3_minimum=False must leave the interpreter default alone."""
+        client = HTTPClient(auth_manager, tls_1_3_minimum=False)
+
+        assert client.tls_1_3_minimum is False
+        assert (
+            client.ssl_context.minimum_version
+            == ssl.create_default_context().minimum_version
+        )
+
     @patch("sfq.http_client.http.client.HTTPSConnection")
     def test_create_connection_direct(self, mock_https_conn, http_client):
         """Test creating a direct HTTPS connection."""
@@ -87,7 +106,9 @@ class TestHTTPClient:
 
         result = http_client.create_connection("test.my.salesforce.com")
 
-        mock_https_conn.assert_called_once_with("test.my.salesforce.com")
+        mock_https_conn.assert_called_once_with(
+            "test.my.salesforce.com", context=http_client.ssl_context
+        )
         assert result is mock_conn
 
     @patch("sfq.http_client.http.client.HTTPSConnection")
@@ -107,7 +128,9 @@ class TestHTTPClient:
 
         result = http_client.create_connection("test.my.salesforce.com")
 
-        mock_https_conn.assert_called_once_with("proxy.example.com", 8080)
+        mock_https_conn.assert_called_once_with(
+            "proxy.example.com", 8080, context=http_client.ssl_context
+        )
         mock_conn.set_tunnel.assert_called_once_with("test.my.salesforce.com")
         assert result is mock_conn
 
@@ -382,7 +405,9 @@ class TestHTTPClientIntegration:
         assert data == '{"records": []}'
 
         # Verify proxy connection was used
-        mock_https_conn.assert_called_once_with("proxy.example.com", 8080)
+        mock_https_conn.assert_called_once_with(
+            "proxy.example.com", 8080, context=client.ssl_context
+        )
         mock_conn.set_tunnel.assert_called_once_with("test.my.salesforce.com")
 
         # Verify request was made

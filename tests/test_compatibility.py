@@ -100,10 +100,29 @@ class TestSFAuthSignatureCompatibility:
             "user_agent",
             "sforce_client",
             "proxy",
+            "tls_1_3_minimum",
         ]
 
         for param in expected_params:
             assert param in params, f"Missing parameter: {param}"
+
+    def test_tls_1_3_minimum_defaults_to_true(self):
+        """TLS 1.3 must be required unless the caller explicitly opts out."""
+        sig = inspect.signature(SFAuth.__init__)
+        assert sig.parameters["tls_1_3_minimum"].default is True
+
+    @patch("sfq.HTTPClient")
+    def test_tls_1_3_minimum_is_forwarded_to_http_client(self, mock_http_client):
+        """The SFAuth flag must configure the HTTPClient."""
+        SFAuth(
+            instance_url="https://test.my.salesforce.com",
+            client_id="test_client_id",
+            refresh_token="test_refresh_token",
+            client_secret="test_client_secret",
+            tls_1_3_minimum=False,
+        )
+
+        assert mock_http_client.call_args.kwargs["tls_1_3_minimum"] is False
 
     def test_query_method_signature(self, mock_sf_auth):
         """Test that query method has the expected signature."""

@@ -78,6 +78,7 @@ class _SFTokenAuth:
         user_agent: str = "sfq/0.0.59",
         sforce_client: str = "_auto",
         proxy: str = "_auto",
+        tls_1_3_minimum: bool = True,
     ) -> None:
         from . import SFAuth
 
@@ -93,6 +94,7 @@ class _SFTokenAuth:
             user_agent=user_agent,
             sforce_client=sforce_client,
             proxy=proxy,
+            tls_1_3_minimum=tls_1_3_minimum,
         )
 
         self._sf_auth._auth_manager.access_token = access_token
@@ -122,6 +124,7 @@ class SFAuth:
         user_agent: str = "sfq/0.0.59",
         sforce_client: str = "_auto",
         proxy: str = "_auto",
+        tls_1_3_minimum: bool = True,
     ) -> None:
         """
         Initializes the SFAuth with necessary parameters.
@@ -138,6 +141,8 @@ class SFAuth:
         :param user_agent: Custom User-Agent string.
         :param sforce_client: Custom Application Identifier.
         :param proxy: The proxy configuration, "_auto" to use environment.
+        :param tls_1_3_minimum: Require TLS 1.3 for HTTPS connections (default).
+            Set to False to use the interpreter's default minimum version.
         """
         # Initialize the AuthManager with all authentication-related parameters
         self._auth_manager = AuthManager(
@@ -159,6 +164,7 @@ class SFAuth:
             user_agent=user_agent,
             sforce_client=sforce_client,
             high_api_usage_threshold=80,
+            tls_1_3_minimum=tls_1_3_minimum,
         )
 
         # Initialize the SOAPClient
