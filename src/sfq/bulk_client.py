@@ -25,7 +25,7 @@ class BulkAPIV2Client:
     def __init__(
         self,
         http_client: "HTTPClient",  # Forward reference to avoid circular import  # noqa: F821
-        api_version: str = "v65.0",
+        api_version: str = "v68.0",
     ) -> None:
         """
         Initialize the Bulk API v2 client.

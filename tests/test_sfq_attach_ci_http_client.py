@@ -22,7 +22,7 @@ def test_http_client_with_sfq_attach_ci_false():
     # Create a mock auth manager
     auth_manager = Mock(spec=AuthManager)
     auth_manager.instance_url = "https://test.my.salesforce.com"
-    auth_manager.api_version = "v65.0"
+    auth_manager.api_version = "v68.0"
     auth_manager.access_token = "test_token_123"
     auth_manager.get_proxy_config.return_value = None
     auth_manager.get_instance_netloc.return_value = "test.my.salesforce.com"

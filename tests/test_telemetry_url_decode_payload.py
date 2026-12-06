@@ -37,7 +37,7 @@ def test_url_decoding_in_payload(telemetry_module):
 
     ctx = {
         "method": "GET",
-        "endpoint": "/services/data/v65.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
+        "endpoint": "/services/data/v68.0/query?q=SELECT%20Id%20FROM%20FeedComment%20LIMIT%201",
         "status": 200,
         "duration_ms": 184,
         "request_headers": {
@@ -53,7 +53,7 @@ def test_url_decoding_in_payload(telemetry_module):
             "records": [{
                 "attributes": {
                     "type": "FeedComment",
-                    "url": "/services/data/v65.0/sobjects/FeedComment/0D7aj0000005TbECAU"
+                    "url": "/services/data/v68.0/sobjects/FeedComment/0D7aj0000005TbECAU"
                 },
                 "Id": "0D7aj0000005TbECAU"
             }]
@@ -76,7 +76,7 @@ def test_url_decoding_in_payload(telemetry_module):
     payload = _build_payload("http.request", ctx, -1)
     endpoint = payload["payload"]["endpoint"]
 
-    expected_endpoint = "/services/data/v65.0/query?q=SELECT Id FROM FeedComment LIMIT 1"
+    expected_endpoint = "/services/data/v68.0/query?q=SELECT Id FROM FeedComment LIMIT 1"
     
     assert endpoint == expected_endpoint, (
         f"Endpoint is not properly URL-decoded.\n"
