@@ -91,6 +91,17 @@ jobs:
 
           echo "Updating README.md version to $VERSION"
           sed -i -E "s/(sfq\/)([0-9]+\.[0-9]+\.[0-9]+)/\1$VERSION/g" README.md
+
+      - name: Provision Salesforce org for E2E tests
+        run: python tests/setup_org.py --strict
+        env:
+          PYTHONPATH: src
+          SF_INSTANCE_URL: ${{ secrets.SF_INSTANCE_URL }}
+          SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+          SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
+          SF_REFRESH_TOKEN: ${{ secrets.SF_REFRESH_TOKEN }}
+          SFQ_TELEMETRY: "-1"
+
       - name: Run tests
         run: pytest --verbose --strict-config -n auto
         env:
