@@ -201,3 +201,7 @@ Available exceptions:
 
 - Python 3.9+
 - No external dependencies
+
+HTTPS connections require TLS 1.3 by default. If an environment cannot
+negotiate TLS 1.3, pass `tls_1_3_minimum=False` to `SFAuth` to fall back to the
+interpreter's default minimum version.

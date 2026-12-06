@@ -15,6 +15,7 @@ from .auth import AuthManager
 from .ci_headers import CIHeaders
 from .exceptions import ConfigurationError, QueryTimeoutError
 from .timeout_detector import TimeoutDetector
+from .tls import create_ssl_context
 from .utils import format_headers_for_logging, get_logger, log_api_usage
 from . import telemetry
 
@@ -36,6 +37,7 @@ class HTTPClient:
         user_agent: str = "sfq/0.0.59",
         sforce_client: str = "_auto",
         high_api_usage_threshold: int = 80,
+        tls_1_3_minimum: bool = True,
     ) -> None:
         """
         Initialize the HTTPClient with authentication and configuration.
@@ -44,11 +46,15 @@ class HTTPClient:
         :param user_agent: Custom User-Agent string for requests
         :param sforce_client: Custom application identifier for Sforce-Call-Options
         :param high_api_usage_threshold: Threshold for high API usage warnings
+        :param tls_1_3_minimum: Require TLS 1.3 for HTTPS connections (default).
+            Set to False to use the interpreter's default minimum version.
         """
         self.auth_manager = auth_manager
         self.user_agent = user_agent
         self.sforce_client = str(sforce_client).replace(",", "")  # Remove commas
         self.high_api_usage_threshold = high_api_usage_threshold
+        self.tls_1_3_minimum = tls_1_3_minimum
+        self.ssl_context = create_ssl_context(tls_1_3_minimum)
 
         # Auto-configure sforce_client if needed
         if sforce_client == "_auto":
@@ -72,7 +78,9 @@ class HTTPClient:
                 logger.trace("Using proxy: %s", proxy_config)
 
                 # Create HTTPS connection through proxy
-                conn = http.client.HTTPSConnection(proxy_hostname, proxy_port)
+                conn = http.client.HTTPSConnection(
+                    proxy_hostname, proxy_port, context=self.ssl_context
+                )
                 conn.set_tunnel(netloc)
                 logger.trace("Using proxy tunnel to %s", netloc)
 
@@ -82,7 +90,7 @@ class HTTPClient:
                 raise ConfigurationError(f"Failed to create proxy connection: {e}")
         else:
             # Direct HTTPS connection
-            conn = http.client.HTTPSConnection(netloc)
+            conn = http.client.HTTPSConnection(netloc, context=self.ssl_context)
             logger.trace("Direct connection to %s", netloc)
             return conn
 
